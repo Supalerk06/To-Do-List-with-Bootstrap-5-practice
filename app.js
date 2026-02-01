@@ -92,9 +92,7 @@ function createTaskCard(title, priority, time, id, status) {
     "d-flex",
     "flex-column",
     "flex-md-row",
-    "align-items-start",
-    "align-items-md-center",
-    "justify-content-between",
+    "align-items-center",
   );
 
   if (status === "completed") {
@@ -137,31 +135,6 @@ function createTaskCard(title, priority, time, id, status) {
   wrapDiv.append(statusCheckbox, titleEl, priorityEl, timeEl, btnDiv);
   return wrapDiv;
 }
-
-
-
-function loadTaskCard() {
-  taskList.innerHTML = "";
-  if (tasks.length === 0) {
-    taskList.textContent = "No tasks available";
-    taskList.classList.add("text-center", "fs-5");
-  } else {
-    tasks.forEach((task) => {
-      const newTask = createTaskCard(
-        task.title,
-        task.priority,
-        task.createdTime,
-        task.id,
-        task.status,
-      );
-      taskList.appendChild(newTask);
-    });
-    taskList.classList.remove("text-center", "fs-5");
-  }
-  totalAndActiveTask();
-}
-
-
 
 if (taskForm) {
   taskForm.addEventListener("submit", (e) => {
@@ -206,78 +179,52 @@ if (taskForm) {
   });
 }
 
+function renderTaskToDOM(list, message = "No tasks available") {
+  taskList.innerHTML = "";
 
+  if (list.length === 0) {
+    const msgEl = document.createElement("h3");
+    msgEl.textContent = message;
+    msgEl.classList.add("text-center", "fs-5");
+    taskList.appendChild(msgEl);
+  } else {
+    list.forEach((task) => {
+      const newTask = createTaskCard(
+        task.title,
+        task.priority,
+        task.createdTime,
+        task.id,
+        task.status,
+      );
+      taskList.appendChild(newTask);
+    });
+  }
+}
+
+function loadTaskCard() {
+  renderTaskToDOM(tasks, "No tasks available");
+  totalAndActiveTask();
+}
 
 searchInput.addEventListener("input", (e) => {
-  taskList.innerHTML = "";
   let keyword = e.target.value.toLowerCase();
-  let results =
-    tasks.filter((task) => task.title.toLowerCase().includes(keyword)) || [];
-  if (results.length === 0) {
-    taskList.textContent = `Not found task name ${e.target.value}`;
-    taskList.classList.add("text-center", "fs-5");
-  } else {
-    results.forEach((result) => {
-      const newTask = createTaskCard(
-        result.title,
-        result.priority,
-        result.createdTime,
-        result.id,
-        result.status,
-      );
-      taskList.appendChild(newTask);
-    });
-    taskList.classList.remove("text-center", "fs-5");
-  }
+  let results = tasks.filter((task) =>
+    task.title.toLowerCase().includes(keyword),
+  );
+  renderTaskToDOM(results, `Not found task name ${e.target.value}`);
 });
-
 
 filterActive.addEventListener("click", (e) => {
-  taskList.innerHTML = "";
-  let results = tasks.filter((task) => task.status === "active") || [];
-  console.log(results);
-  if (results.length === 0) {
-    taskList.textContent = `You done all task`;
-    taskList.classList.add("text-center", "fs-5");
-  } else {
-    results.forEach((result) => {
-      const newTask = createTaskCard(
-        result.title,
-        result.priority,
-        result.createdTime,
-        result.id,
-        result.status,
-      );
-      taskList.appendChild(newTask);
-    });
-    taskList.classList.remove("text-center", "fs-5");
-  }
+  let results = tasks.filter((task) => task.status === "active");
+  renderTaskToDOM(results, "You done all task");
 });
-
 
 filterCompleted.addEventListener("click", (e) => {
-  taskList.innerHTML = "";
-  let results = tasks.filter((task) => task.status === "completed") || [];
-  console.log(results);
-  if (results.length === 0) {
-    taskList.textContent = `You don't have any completed task yet`;
-    taskList.classList.add("text-center", "fs-5");
-  } else {
-    results.forEach((result) => {
-      const newTask = createTaskCard(
-        result.title,
-        result.priority,
-        result.createdTime,
-        result.id,
-        result.status,
-      );
-      taskList.appendChild(newTask);
-    });
-    taskList.classList.remove("text-center", "fs-5");
-  }
+  let results = tasks.filter((task) => task.status === "completed");
+  renderTaskToDOM(results, "You don't have any completed task yet");
 });
 
-filterAll.addEventListener("click", loadTaskCard)
+filterAll.addEventListener("click", loadTaskCard);
 
 clearBtn.addEventListener("click", (e) => {
   const sure = confirm("Do you want to delete all task?");
@@ -289,11 +236,11 @@ clearBtn.addEventListener("click", (e) => {
 });
 
 const testLogBtn = document.getElementById("testLog");
-testLogBtn.addEventListener("click", () => {
-  console.table(tasks);
-});
-
-
+if(testLogBtn){
+  testLogBtn.addEventListener("click", () => {
+    console.table(tasks);
+  });
+}
 
 // execute
 
